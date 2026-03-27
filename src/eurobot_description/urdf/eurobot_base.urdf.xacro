@@ -1,0 +1,375 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="eurobot_robot">
+  <xacro:arg name="controller_config" default=""/>
+
+  <xacro:property name="body_length" value="0.30"/>
+  <xacro:property name="body_width" value="0.27"/>
+  <xacro:property name="body_height" value="0.31"/>
+  <xacro:property name="top_plate_thickness" value="0.012"/>
+  <xacro:property name="wall_thickness" value="0.008"/>
+  <xacro:property name="wheel_radius" value="0.05"/>
+  <xacro:property name="wheel_width" value="0.03"/>
+  <xacro:property name="wheel_separation" value="0.25"/>
+  <xacro:property name="caster_radius" value="0.018"/>
+
+  <material name="charcoal">
+    <color rgba="0.12 0.12 0.12 1.0"/>
+  </material>
+  <material name="frame_gray">
+    <color rgba="0.32 0.34 0.38 1.0"/>
+  </material>
+  <material name="polycarbonate">
+    <color rgba="0.85 0.89 0.94 0.18"/>
+  </material>
+  <material name="battery_olive">
+    <color rgba="0.72 0.67 0.42 1.0"/>
+  </material>
+  <material name="pcb_tan">
+    <color rgba="0.77 0.71 0.58 1.0"/>
+  </material>
+  <material name="teal">
+    <color rgba="0.58 0.81 0.86 1.0"/>
+  </material>
+  <material name="orange">
+    <color rgba="0.92 0.42 0.08 1.0"/>
+  </material>
+  <material name="purple">
+    <color rgba="0.55 0.28 0.55 1.0"/>
+  </material>
+  <material name="black">
+    <color rgba="0.06 0.06 0.06 1.0"/>
+  </material>
+  <material name="white">
+    <color rgba="0.92 0.92 0.92 1.0"/>
+  </material>
+
+  <link name="base_footprint"/>
+
+  <link name="base_link">
+    <visual name="main_shell">
+      <origin xyz="0 0 ${body_height/2}" rpy="0 0 0"/>
+      <geometry>
+        <box size="${body_length} ${body_width} ${body_height}"/>
+      </geometry>
+      <material name="charcoal"/>
+    </visual>
+
+    <visual name="top_plate">
+      <origin xyz="0.015 0 ${body_height - top_plate_thickness/2}" rpy="0.03 0.05 0"/>
+      <geometry>
+        <box size="${body_length + 0.015} ${body_width + 0.01} ${top_plate_thickness}"/>
+      </geometry>
+      <material name="charcoal"/>
+    </visual>
+
+    <visual name="left_clear_panel">
+      <origin xyz="0  ${body_width/2 + wall_thickness/2} ${body_height/2}" rpy="0 0 0"/>
+      <geometry>
+        <box size="${body_length * 0.95} ${wall_thickness} ${body_height * 0.95}"/>
+      </geometry>
+      <material name="polycarbonate"/>
+    </visual>
+
+    <visual name="right_clear_panel">
+      <origin xyz="0 -${body_width/2 + wall_thickness/2} ${body_height/2}" rpy="0 0 0"/>
+      <geometry>
+        <box size="${body_length * 0.95} ${wall_thickness} ${body_height * 0.95}"/>
+      </geometry>
+      <material name="polycarbonate"/>
+    </visual>
+
+    <visual name="front_left_upright">
+      <origin xyz="${body_length/2 - 0.018} ${body_width/2 - 0.012} ${body_height/2}" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.018 0.018 ${body_height}"/>
+      </geometry>
+      <material name="frame_gray"/>
+    </visual>
+
+    <visual name="front_right_upright">
+      <origin xyz="${body_length/2 - 0.018} -${body_width/2 - 0.012} ${body_height/2}" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.018 0.018 ${body_height}"/>
+      </geometry>
+      <material name="frame_gray"/>
+    </visual>
+
+    <visual name="rear_left_upright">
+      <origin xyz="-${body_length/2 - 0.018} ${body_width/2 - 0.012} ${body_height/2}" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.018 0.018 ${body_height}"/>
+      </geometry>
+      <material name="frame_gray"/>
+    </visual>
+
+    <visual name="rear_right_upright">
+      <origin xyz="-${body_length/2 - 0.018} -${body_width/2 - 0.012} ${body_height/2}" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.018 0.018 ${body_height}"/>
+      </geometry>
+      <material name="frame_gray"/>
+    </visual>
+
+    <visual name="internal_battery">
+      <origin xyz="-0.08 0.08 0.18" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.055 0.06 0.18"/>
+      </geometry>
+      <material name="battery_olive"/>
+    </visual>
+
+    <visual name="middle_plate">
+      <origin xyz="0.005 0 0.16" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.21 0.18 0.008"/>
+      </geometry>
+      <material name="pcb_tan"/>
+    </visual>
+
+    <visual name="center_fin">
+      <origin xyz="0.015 0 0.205" rpy="0 -0.18 0"/>
+      <geometry>
+        <box size="0.01 0.16 0.18"/>
+      </geometry>
+      <material name="pcb_tan"/>
+    </visual>
+
+    <visual name="front_drive_bulkhead">
+      <origin xyz="0.03 0 0.07" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.13 0.14 0.065"/>
+      </geometry>
+      <material name="frame_gray"/>
+    </visual>
+
+    <visual name="left_wheel_housing">
+      <origin xyz="-0.04 0.088 0.05" rpy="0 1.5708 0"/>
+      <geometry>
+        <cylinder radius="0.06" length="0.05"/>
+      </geometry>
+      <material name="orange"/>
+    </visual>
+
+    <visual name="right_wheel_housing">
+      <origin xyz="-0.04 -0.088 0.05" rpy="0 1.5708 0"/>
+      <geometry>
+        <cylinder radius="0.06" length="0.05"/>
+      </geometry>
+      <material name="orange"/>
+    </visual>
+
+    <visual name="right_side_module_base">
+      <origin xyz="0.125 -0.17 0.165" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.085 0.045 0.13"/>
+      </geometry>
+      <material name="frame_gray"/>
+    </visual>
+
+    <visual name="right_gripper_upper">
+      <origin xyz="0.17 -0.195 0.22" rpy="0.0 0.15 -0.6"/>
+      <geometry>
+        <box size="0.11 0.035 0.045"/>
+      </geometry>
+      <material name="frame_gray"/>
+    </visual>
+
+    <visual name="right_gripper_middle">
+      <origin xyz="0.17 -0.195 0.165" rpy="0.0 0.1 -0.48"/>
+      <geometry>
+        <box size="0.11 0.035 0.045"/>
+      </geometry>
+      <material name="frame_gray"/>
+    </visual>
+
+    <visual name="right_gripper_lower">
+      <origin xyz="0.17 -0.19 0.11" rpy="0.0 0.06 -0.36"/>
+      <geometry>
+        <box size="0.10 0.035 0.045"/>
+      </geometry>
+      <material name="frame_gray"/>
+    </visual>
+
+    <visual name="sample_stack">
+      <origin xyz="0.155 0.11 0.145" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.08 0.10 0.02"/>
+      </geometry>
+      <material name="teal"/>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 ${body_height/2}" rpy="0 0 0"/>
+      <geometry>
+        <box size="${body_length} ${body_width} ${body_height}"/>
+      </geometry>
+    </collision>
+
+    <inertial>
+      <mass value="9.5"/>
+      <origin xyz="0 0 ${body_height/2}" rpy="0 0 0"/>
+      <inertia ixx="0.11" ixy="0.0" ixz="0.0" iyy="0.10" iyz="0.0" izz="0.09"/>
+    </inertial>
+  </link>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="left_wheel">
+    <visual>
+      <geometry>
+        <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+      <material name="purple"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+    </collision>
+    <inertial>
+      <mass value="0.5"/>
+      <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.001"/>
+    </inertial>
+  </link>
+
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel"/>
+    <origin xyz="-0.055 ${wheel_separation/2} 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <dynamics damping="0.1" friction="0.1"/>
+    <limit effort="10.0" velocity="10.0"/>
+  </joint>
+
+  <link name="right_wheel">
+    <visual>
+      <geometry>
+        <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+      <material name="purple"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+    </collision>
+    <inertial>
+      <mass value="0.5"/>
+      <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.001"/>
+    </inertial>
+  </link>
+
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel"/>
+    <origin xyz="-0.055 -${wheel_separation/2} 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <dynamics damping="0.1" friction="0.1"/>
+    <limit effort="10.0" velocity="10.0"/>
+  </joint>
+
+  <link name="front_caster">
+    <visual>
+      <geometry>
+        <sphere radius="${caster_radius}"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <geometry>
+        <sphere radius="${caster_radius}"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.08"/>
+      <inertia ixx="0.0001" ixy="0.0" ixz="0.0" iyy="0.0001" iyz="0.0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <joint name="front_caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="front_caster"/>
+    <origin xyz="${body_length/2 - 0.03} 0 ${caster_radius - wheel_radius}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="rear_caster">
+    <visual>
+      <geometry>
+        <sphere radius="${caster_radius}"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <geometry>
+        <sphere radius="${caster_radius}"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.08"/>
+      <inertia ixx="0.0001" ixy="0.0" ixz="0.0" iyy="0.0001" iyz="0.0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <joint name="rear_caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="rear_caster"/>
+    <origin xyz="-${body_length/2 - 0.03} 0 ${caster_radius - wheel_radius}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="laser_frame">
+    <visual>
+      <geometry>
+        <cylinder radius="0.022" length="0.035"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+    <inertial>
+      <mass value="0.08"/>
+      <inertia ixx="0.0001" ixy="0.0" ixz="0.0" iyy="0.0001" iyz="0.0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <joint name="laser_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="laser_frame"/>
+    <origin xyz="0.12 0 0.28" rpy="0 0 0"/>
+  </joint>
+
+  <ros2_control name="EurobotGazeboSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+
+    <joint name="left_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-12.0</param>
+        <param name="max">12.0</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <joint name="right_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-12.0</param>
+        <param name="max">12.0</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(arg controller_config)</parameters>
+    </plugin>
+  </gazebo>
+</robot>

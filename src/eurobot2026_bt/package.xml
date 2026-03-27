@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>eurobot2026_bt</name>
+  <version>0.0.0</version>
+  <description>Eurobot 2026 – ROS 2 behavior tree and vision system with ArUco marker detection.</description>
+
+  <!-- Maintainer -->
+  <maintainer email="dalyademoff@gmail.com">adem</maintainer>
+
+  <!-- License -->
+  <license>Apache-2.0</license>
+
+  <!-- Build Dependencies -->
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+  <buildtool_depend>ament_python</buildtool_depend>
+
+  <!-- Runtime dependencies -->
+  <depend>rclpy</depend>
+  <depend>std_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>ros_custom_messages</depend>
+  <depend>lidar_scripts</depend>
+  <depend>vision_color_mapper</depend>
+  <depend>ydlidar_ros2_driver</depend>
+  <depend>launch</depend>
+  <depend>launch_ros</depend>
+  <depend>ament_index_python</depend>
+
+  <!-- Python-specific dependencies -->
+  <exec_depend>py-trees</exec_depend>
+  <exec_depend>python3-opencv</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+
+  <!-- Development tools -->
+  <exec_depend>python3-pip</exec_depend>
+  <exec_depend>ros2cli</exec_depend>
+
+  <!-- Test dependencies -->
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+  <test_depend>launch_testing</test_depend>
+
+  <!-- Export section -->
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
