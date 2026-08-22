@@ -99,9 +99,12 @@ def validate_world(ground_truth: dict) -> list[str]:
     require(playmat_visual is not None, errors, 'playmat_visual link is missing')
     if playmat_visual is not None:
         plane = playmat_visual.find('./visual/geometry/plane')
-        require(plane is not None, errors, 'playmat_visual plane is missing')
+        box = playmat_visual.find('./visual/geometry/box')
+        require(plane is not None or box is not None, errors, 'playmat_visual plane or box is missing')
         if plane is not None:
             assert_size(parse_plane_size(plane), field['table_size_m'], errors, 'playmat plane size')
+        elif box is not None:
+            assert_size(parse_box_size(box)[:2], field['table_size_m'], errors, 'playmat box size')
 
     north_wall = find_direct_child(table, 'link', 'north_wall')
     south_wall = find_direct_child(table, 'link', 'south_wall')
@@ -246,8 +249,8 @@ def validate_contract_files(ground_truth: dict) -> list[str]:
     require("package='controller_manager'" in gazebo_launch, errors, 'gazebo foundation should spawn ros2_control controllers')
     require('GZ_SIM_SYSTEM_PLUGIN_PATH' in gazebo_launch, errors, 'gazebo foundation should export Gazebo system plugin paths')
     require('IGN_GAZEBO_SYSTEM_PLUGIN_PATH' in gazebo_launch, errors, 'gazebo foundation should export Ignition Gazebo system plugin paths')
-    require('gz_ros2_control/GazeboSimSystem' in urdf, errors, 'robot URDF should use gz_ros2_control hardware interface')
-    require('libgz_ros2_control-system.so' in urdf, errors, 'robot URDF should load the gz_ros2_control plugin')
+    require('gz_ros2_control/GazeboSimSystem' in urdf or 'ign_ros2_control/IgnitionSystem' in urdf, errors, 'robot URDF should use gz_ros2_control or ign_ros2_control hardware interface')
+    require('libgz_ros2_control-system.so' in urdf or 'libign_ros2_control-system.so' in urdf, errors, 'robot URDF should load the gz_ros2_control or ign_ros2_control plugin')
 
     for team, pose in ground_truth['spawn_poses'].items():
         pose_signature = f"'{pose['x']}'"

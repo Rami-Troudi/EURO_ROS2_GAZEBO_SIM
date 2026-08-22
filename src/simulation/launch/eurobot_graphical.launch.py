@@ -41,6 +41,7 @@ def generate_launch_description():
         condition=IfCondition(PythonExpression(["'", mode, "' == 'blue_bt'"])),
         launch_arguments={
             'use_sim': 'true',
+            'simulate_odom': 'true',
             'combo': combo,
             'enemy_trigger_sec': enemy_trigger_sec,
             'enemy_duration_sec': enemy_duration_sec,
@@ -55,6 +56,7 @@ def generate_launch_description():
         condition=IfCondition(PythonExpression(["'", mode, "' == 'yellow_bt'"])),
         launch_arguments={
             'use_sim': 'true',
+            'simulate_odom': 'true',
             'combo': combo,
             'enemy_trigger_sec': enemy_trigger_sec,
             'enemy_duration_sec': enemy_duration_sec,
@@ -69,6 +71,7 @@ def generate_launch_description():
         condition=IfCondition(PythonExpression(["'", mode, "' == 'static_nav'"])),
         launch_arguments={
             'use_sim': 'true',
+            'simulate_odom': 'true',
             'enemy_trigger_sec': enemy_trigger_sec,
             'enemy_duration_sec': enemy_duration_sec,
             'jack_delay_sec': jack_delay_sec,

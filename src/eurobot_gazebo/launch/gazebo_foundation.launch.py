@@ -78,6 +78,7 @@ def generate_launch_description():
         output='screen',
         arguments=[
             '-name', 'eurobot',
+            '-world', 'eurobot_2026_world',
             '-topic', 'robot_description',
             '-x', robot_x,
             '-y', robot_y,

@@ -21,14 +21,29 @@ SIM_DEFAULT_PACKAGES=(
 )
 
 
+if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+    CONTAINER_CLI="docker"
+elif command -v podman >/dev/null 2>&1 && podman info >/dev/null 2>&1; then
+    CONTAINER_CLI="podman"
+elif command -v docker >/dev/null 2>&1; then
+    CONTAINER_CLI="docker"
+else
+    CONTAINER_CLI="podman"
+fi
+
+
 sim_die() {
     echo "$*" >&2
     exit 1
 }
 
 
+sim_require_engine() {
+    command -v "$CONTAINER_CLI" >/dev/null 2>&1 || sim_die "Container engine ($CONTAINER_CLI) is required."
+}
+
 sim_require_podman() {
-    command -v podman >/dev/null 2>&1 || sim_die "podman is required."
+    sim_require_engine
 }
 
 
@@ -52,25 +67,25 @@ sim_validate_ground_truth() {
 
 
 sim_container_exists() {
-    podman container exists "$SIM_CONTAINER_NAME"
+    "$CONTAINER_CLI" container inspect "$SIM_CONTAINER_NAME" >/dev/null 2>&1
 }
 
 
 sim_container_running() {
-    [[ "$(podman inspect -f '{{.State.Running}}' "$SIM_CONTAINER_NAME" 2>/dev/null || true)" == "true" ]]
+    [[ "$("$CONTAINER_CLI" inspect -f '{{.State.Running}}' "$SIM_CONTAINER_NAME" 2>/dev/null || true)" == "true" ]]
 }
 
 
 sim_ensure_image() {
     local rebuild="${1:-false}"
-    if [[ "$rebuild" == "true" ]] || ! podman image exists "$SIM_IMAGE_NAME"; then
-        podman build -t "$SIM_IMAGE_NAME" -f "$SIM_DOCKERFILE" "$SIM_REPO_DIR"
+    if [[ "$rebuild" == "true" ]] || ! "$CONTAINER_CLI" image inspect "$SIM_IMAGE_NAME" >/dev/null 2>&1; then
+        "$CONTAINER_CLI" build -t "$SIM_IMAGE_NAME" -f "$SIM_DOCKERFILE" "$SIM_REPO_DIR"
     fi
 }
 
 
 sim_start_container() {
-    sim_require_podman
+    sim_require_engine
     sim_require_display
 
     if sim_container_running; then
@@ -78,10 +93,10 @@ sim_start_container() {
     fi
 
     if sim_container_exists; then
-        if podman start "$SIM_CONTAINER_NAME" >/dev/null 2>&1; then
+        if "$CONTAINER_CLI" start "$SIM_CONTAINER_NAME" >/dev/null 2>&1; then
             return 0
         fi
-        podman rm -f "$SIM_CONTAINER_NAME" >/dev/null 2>&1 || true
+        "$CONTAINER_CLI" rm -f "$SIM_CONTAINER_NAME" >/dev/null 2>&1 || true
         local attempts=0
         while sim_container_exists; do
             attempts=$((attempts + 1))
@@ -103,9 +118,11 @@ sim_start_container() {
         fi
     done
 
-    podman run -d \
+    "$CONTAINER_CLI" run -d \
         --name "$SIM_CONTAINER_NAME" \
         --hostname eurobot \
+        --ipc=host \
+        --net=host \
         -e DISPLAY="$DISPLAY" \
         -e QT_X11_NO_MITSHM=1 \
         -e XDG_RUNTIME_DIR=/tmp/runtime \
@@ -121,9 +138,9 @@ sim_start_container() {
 
 
 sim_stop_container() {
-    sim_require_podman
+    sim_require_engine
     if sim_container_exists; then
-        podman rm -f "$SIM_CONTAINER_NAME" >/dev/null
+        "$CONTAINER_CLI" rm -f "$SIM_CONTAINER_NAME" >/dev/null
         local attempts=0
         while sim_container_exists; do
             attempts=$((attempts + 1))
@@ -137,10 +154,10 @@ sim_stop_container() {
 
 
 sim_exec() {
-    sim_require_podman
+    sim_require_engine
     sim_start_container
     local command="$1"
-    podman exec "$SIM_CONTAINER_NAME" bash -lc "
+    "$CONTAINER_CLI" exec "$SIM_CONTAINER_NAME" bash -lc "
         set -e
         mkdir -p /tmp/runtime
         chmod 700 /tmp/runtime
@@ -155,9 +172,9 @@ sim_exec() {
 
 
 sim_exec_tty() {
-    sim_require_podman
+    sim_require_engine
     sim_start_container
-    podman exec -it "$SIM_CONTAINER_NAME" bash --rcfile /work/repo/scripts/container_ros_rc.sh -i
+    "$CONTAINER_CLI" exec -it "$SIM_CONTAINER_NAME" bash --rcfile /work/repo/scripts/container_ros_rc.sh -i
 }
 
 
@@ -171,11 +188,12 @@ sim_build_packages() {
 
 
 sim_status() {
-    sim_require_podman
+    sim_require_engine
+    echo "engine: $CONTAINER_CLI"
     echo "repo: $SIM_REPO_DIR"
     echo "image: $SIM_IMAGE_NAME"
     echo "container: $SIM_CONTAINER_NAME"
-    if podman image exists "$SIM_IMAGE_NAME"; then
+    if "$CONTAINER_CLI" image inspect "$SIM_IMAGE_NAME" >/dev/null 2>&1; then
         echo "image_state: ready"
     else
         echo "image_state: missing"

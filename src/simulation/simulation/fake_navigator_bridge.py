@@ -4,10 +4,12 @@
 import math
 
 import rclpy
-from geometry_msgs.msg import Twist
+from geometry_msgs.msg import TransformStamped, Twist
 from nav_msgs.msg import Odometry
 from rclpy.duration import Duration
 from rclpy.node import Node
+from tf2_ros import TransformBroadcaster
+from visualization_msgs.msg import Marker, MarkerArray
 from ros_custom_messages.msg import (
     MasterAcknowledgeSignal,
     MasterNavigationMessage,
@@ -69,6 +71,8 @@ class FakeNavigatorBridge(Node):
         self.cmd_vel_pub = self.create_publisher(Twist, self.cmd_vel_topic, 10)
         self.odom_pub = self.create_publisher(Odometry, self.odom_topic, 10) if self.simulate_odom else None
         self.nav_pub = self.create_publisher(NavigatorNavigationMessage, self.navigator_topic, 10)
+        self.marker_pub = self.create_publisher(MarkerArray, '/visualization_marker_array', 10)
+        self.tf_broadcaster = TransformBroadcaster(self) if self.simulate_odom else None
         if not self.simulate_odom:
             self.create_subscription(Odometry, self.odom_topic, self._odom_callback, 10)
         self.create_subscription(MasterNavigationMessage, '/ros_can_interface/master_nav', self._nav_callback, 10)
@@ -80,7 +84,61 @@ class FakeNavigatorBridge(Node):
         self.status_timer = self.create_timer(0.1, self._publish_status)
         if self.simulate_odom:
             self.odom_timer = self.create_timer(self.control_period_sec, self._publish_odom)
+        self.marker_timer = self.create_timer(0.5, self._publish_field_markers)
         self.get_logger().info('Fake navigator bridge ready')
+
+    def _publish_field_markers(self):
+        array = MarkerArray()
+        # Field Table base
+        m_table = Marker()
+        m_table.header.frame_id = self.odom_frame_id
+        m_table.header.stamp = self.get_clock().now().to_msg()
+        m_table.ns = 'eurobot_field'
+        m_table.id = 0
+        m_table.type = Marker.CUBE
+        m_table.action = Marker.ADD
+        m_table.pose.position.x = 1.5
+        m_table.pose.position.y = 1.0
+        m_table.pose.position.z = -0.01
+        m_table.pose.orientation.w = 1.0
+        m_table.scale.x = 3.0
+        m_table.scale.y = 2.0
+        m_table.scale.z = 0.02
+        m_table.color.r = 0.15
+        m_table.color.g = 0.45
+        m_table.color.b = 0.25
+        m_table.color.a = 0.9
+        array.markers.append(m_table)
+
+        # Field Border Walls
+        walls = [
+            (1.5, 2.01, 3.0, 0.02, 0.07), # North
+            (1.5, -0.01, 3.0, 0.02, 0.07), # South
+            (-0.01, 1.0, 0.02, 2.0, 0.07), # West
+            (3.01, 1.0, 0.02, 2.0, 0.07), # East
+        ]
+        for i, (wx, wy, sx, sy, sz) in enumerate(walls, start=1):
+            m_wall = Marker()
+            m_wall.header.frame_id = self.odom_frame_id
+            m_wall.header.stamp = self.get_clock().now().to_msg()
+            m_wall.ns = 'eurobot_field'
+            m_wall.id = i
+            m_wall.type = Marker.CUBE
+            m_wall.action = Marker.ADD
+            m_wall.pose.position.x = wx
+            m_wall.pose.position.y = wy
+            m_wall.pose.position.z = sz / 2.0
+            m_wall.pose.orientation.w = 1.0
+            m_wall.scale.x = sx
+            m_wall.scale.y = sy
+            m_wall.scale.z = sz
+            m_wall.color.r = 0.6
+            m_wall.color.g = 0.6
+            m_wall.color.b = 0.6
+            m_wall.color.a = 0.8
+            array.markers.append(m_wall)
+
+        self.marker_pub.publish(array)
 
     def _odom_callback(self, msg: Odometry):
         self.current_x_m = msg.pose.pose.position.x
@@ -149,8 +207,9 @@ class FakeNavigatorBridge(Node):
     def _publish_odom(self):
         if not self.simulate_odom or self.odom_pub is None:
             return
+        now_msg = self.get_clock().now().to_msg()
         msg = Odometry()
-        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.header.stamp = now_msg
         msg.header.frame_id = self.odom_frame_id
         msg.child_frame_id = self.base_frame_id
         msg.pose.pose.position.x = self.current_x_m
@@ -161,6 +220,18 @@ class FakeNavigatorBridge(Node):
         msg.twist.twist.linear.x = self.last_cmd.linear.x
         msg.twist.twist.angular.z = self.last_cmd.angular.z
         self.odom_pub.publish(msg)
+
+        if self.tf_broadcaster:
+            t = TransformStamped()
+            t.header.stamp = now_msg
+            t.header.frame_id = self.odom_frame_id
+            t.child_frame_id = self.base_frame_id
+            t.transform.translation.x = self.current_x_m
+            t.transform.translation.y = self.current_y_m
+            t.transform.translation.z = 0.0
+            t.transform.rotation.z = math.sin(half_yaw)
+            t.transform.rotation.w = math.cos(half_yaw)
+            self.tf_broadcaster.sendTransform(t)
 
     def _publish_status(self):
         msg = NavigatorNavigationMessage()
