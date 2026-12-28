@@ -116,4 +116,4 @@ You do not need to recreate the container for normal code changes.
 - The launcher uses `podman`.
 - It binds the desktop X11 socket and Xauthority file into the container so Gazebo GUI and RViz can open on the host desktop.
 - The container image installs `py_trees`, so the BT nodes do not rely on manual package installation.
-- The launch entrypoint is [eurobot_graphical.launch.py](/home/rami/Desktop/Github/EURO_ROS2/src/simulation/launch/eurobot_graphical.launch.py).
+- The launch entrypoint is [eurobot_graphical.launch.py](../src/simulation/launch/eurobot_graphical.launch.py).

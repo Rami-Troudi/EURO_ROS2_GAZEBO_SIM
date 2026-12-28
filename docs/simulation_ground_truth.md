@@ -22,11 +22,6 @@ world and launch stack before it starts.
 - Expected integration path: `ros_gz + gz_ros2_control`
 - Delivery order: `software-only` first, Gazebo second
 
-## Current Baseline
-
-- Current tracked baseline branch for this worktree: `ros2_vision_endgame`
-- Current baseline commit when this file was written: `46fab03`
-
 ## Field Constraints
 
 - Table: `3000 x 2000 mm`

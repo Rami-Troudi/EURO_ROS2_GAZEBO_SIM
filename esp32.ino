@@ -251,7 +251,7 @@ void dropdown_simple() {
 
 // --- FONCTIONS PARALLÉLISÉES ---
 
-// Le paramètre 'overlap_steps' permet de choisir la direction du rail pendant le rangement
+// 'overlap_steps' sets which way the rail moves while the crate is stored
 void pickup_1_store_internally(long overlap_steps = 0) {
     logToAll("--- DUAL: PICK UP 1 SIMPLE ---");
     setArmSuckers(true); // Anticipation pompe
@@ -260,14 +260,14 @@ void pickup_1_store_internally(long overlap_steps = 0) {
     
     logToAll("--- DUAL: STORE 1 ---");
     applyFrameDual(FRAME_STORE_1);
-    delay(600); // On laisse les bras commencer à remonter pour éviter la collision
+    delay(600); // Let the arms start to rise, to avoid a collision
     
-    // Si un chevauchement est demandé, on lance le moteur pas-à-pas
+    // If the moves overlap, start the stepper now
     if (overlap_steps != 0) {
         executeMove(overlap_steps); 
         waitForRail();
     } else {
-        delay(600); // Sinon on attend juste la fin du mouvement des bras
+        delay(600); // Otherwise wait for the arms to finish
     }
     
     applyFrameDual(FRAME_STORE_1_ENHANCED);
@@ -296,9 +296,9 @@ void drop_1_from_arms(long overlap_steps = 0) {
     setArmSuckers(false); 
     delay(1200);
     applyFrameDual(FRAME_PICK_STORE_1);
-    delay(1000); // On laisse les bras remonter un peu
+    delay(1000); // Let the arms rise a little
     
-    // Si un chevauchement est demandé, on lance le moteur pas-à-pas
+    // If the moves overlap, start the stepper now
     if (overlap_steps != 0) {
         executeMove(overlap_steps); 
         waitForRail();
@@ -331,7 +331,7 @@ void FRWRD_seq_pickup_both() {
     logToAll("=== SEQ START: PICKUP BOTH (FWD FIRST) ===");
     moveForward190(); waitForRail();
     
-    // Après le pickup 1, le rail REcule (-BIG_STEP_SIZE) pendant le rangement
+    // After pickup 1 the rail moves back (-BIG_STEP_SIZE) while storing
     pickup_1_store_internally(-BIG_STEP_SIZE); 
     
     pickup_2_active_hold();
@@ -341,7 +341,7 @@ void FRWRD_seq_pickup_both() {
 void seq_pickup_both() {
     logToAll("=== SEQ START: PICKUP BOTH ===");
     
-    // Après le pickup 1, le rail AVance (BIG_STEP_SIZE) pendant le rangement
+    // After pickup 1 the rail moves forward (BIG_STEP_SIZE) while storing
     pickup_1_store_internally(BIG_STEP_SIZE); 
     
     pickup_2_active_hold();
@@ -353,7 +353,7 @@ void _seq_3_base_runner(bool inv1, bool inv2) {
     logToAll("=== SEQ START: DROP BOTH ===");
     moveBackward190(); waitForRail();
     
-    // Après avoir lâché le 1, le rail AVance (BIG_STEP_SIZE1) vers le drop 2
+    // After dropping 1 the rail moves forward (BIG_STEP_SIZE1) to drop 2
     drop_1_from_arms(BIG_STEP_SIZE1); 
     
     drop_2_from_storage(inv1, inv2); 
